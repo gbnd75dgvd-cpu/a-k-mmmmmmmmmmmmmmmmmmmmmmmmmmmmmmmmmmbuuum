@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Senin için yaptım duruşum 🤍</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Beni Affet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(180deg, #0d081b 0%, #170e2b 100%);
+            -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .serif-font { font-family: 'Playfair Display', serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        ::-webkit-scrollbar { display: none; }
+        .snap-x {
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+        .snap-center { scroll-snap-align: center; }
+        
+        .bar { width: 3px; height: 18px; background-color: #f43f5e; animation: pulse 0.8s ease-in-out infinite alternate; }
+        @keyframes pulse { 100% { height: 4px; } }
+    </style>
+</head>
+<body class="text-slate-200 min-h-[100dvh] flex items-center justify-center overflow-x-hidden select-none">
+
+    <!-- Kilit Ekranı -->
+    <div id="lock-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0d081b] p-6">
+        <div class="glass-card p-8 rounded-3xl w-full max-w-sm text-center shadow-2xl border border-rose-500/20">
+            <div class="w-16 h-16 bg-rose-500/10 rounded-full flex items-center justify-center mx-auto mb-5 text-rose-400 text-2xl animate-pulse">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="serif-font text-2xl font-bold mb-2 text-white">Kalbimin Sahibi bususuma...</h2>
+            <p class="text-xs text-slate-400 mb-6">Bu uygulamayı sana özel yaptım busususm. Giriş yapmak için sorunun cevabını yazar mısın?</p>
+            
+            <input type="text" id="pin-code" placeholder="sevgilin hangi hayvan..." 
+                   autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"
+                   class="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 px-4 text-center text-xl focus:outline-none focus:border-rose-500 text-white mb-4">
+            
+            <button onclick="unlockApp()" class="w-full bg-gradient-to-r from-rose-500 to-pink-600 active:scale-95 text-white font-semibold py-3.5 rounded-2xl transition duration-200 shadow-lg shadow-rose-500/20 cursor-pointer">
+                Uygulamayı Aç <i class="fa-solid fa-heart ml-2"></i>
+            </button>
+            <p id="error-msg" class="text-rose-400 text-xs mt-3 hidden">Doğru cevap değil sevgilim... Ben ne oluyorum. Bir daha dener misin? 🤍</p>
+        </div>
+    </div>
+
+    <!-- Ana Uygulama -->
+    <div id="main-app" class="hidden w-full max-w-md mx-auto h-[100dvh] flex flex-col justify-between p-5 opacity-0">
+        
+        <header class="flex justify-between items-center glass-card py-3 px-4 rounded-2xl mt-2 shrink-0">
+            <div class="flex items-center space-x-2">
+                <span class="text-rose-500 font-bold serif-font text-lg">S & O</span>
+                <span class="text-[10px] text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">Sonsuzum</span>
+            </div>
+            <div class="flex items-center space-x-2 cursor-pointer bg-rose-500/10 py-1.5 px-3 rounded-xl" onclick="toggleMusic()">
+                <div class="flex space-x-0.5 items-end h-4 hidden" id="music-animation">
+                    <div class="bar" style="animation-delay: 0.1s"></div>
+                    <div class="bar" style="animation-delay: 0.3s"></div>
+                    <div class="bar" style="animation-delay: 0.5s"></div>
+                </div>
+                <span class="text-xs font-semibold text-rose-300" id="music-text">Şarkımızı Aç 🎵</span>
+                <!-- Yeni Güvenli ve Romantik Müzik Linki (Yiruma - River Flows in You) -->
+                <audio id="bg-music" loop crossorigin="anonymous" src="https://archive.org/download/yiruma-river-flows-in-you_202102/Yiruma%20-%20River%20Flows%20In%20You.mp3"></audio>
+            </div>
+        </header>
+
+        <main class="flex-1 my-4 overflow-y-auto space-y-6 pr-1">
+            
+            <div class="text-center space-y-2 py-2">
+                <span class="text-[10px] uppercase tracking-widest text-rose-400 font-bold bg-rose-500/10 px-3 py-1 rounded-full">Beni Affet Sevgilim</span>
+                <h1 class="serif-font text-3xl font-bold text-white leading-tight">Seni kırıp üzdüğümde, çok üzülüyorum ve çok ağlıyorum ...</h1>
+                <p class="text-xs text-slate-400 px-4 leading-relaxed">
+                    Yaptığım hatarlar o güzel kalbini kırdığım için özür dilerim dudu bususum iki konudada cidden haklısın çok özür dilerim bu uygulamayı nacizane elimden bu geldiği için yaptım gönlünü her şekilde alırım tekrar özür dilerin sevgilim.                </p>
+            </div>
+
+            <!-- Fotoğraf Galerisi -->
+            <div class="space-y-2">
+                <p class="text-xs font-semibold text-slate-400 px-1"><i class="fa-solid fa-images mr-1 text-rose-400"></i> En Güzel Günlerimiz (Sola Kaydır)</p>
+                <div class="flex overflow-x-auto gap-4 snap-x pb-2">
+                    
+                    <div class="snap-center shrink-0 w-72 h-80 rounded-2xl overflow-hidden relative glass-card shadow-lg">
+                        <img src="https://i.ibb.co/v6tLx8Cw/image.jpg" class="w-full h-full object-cover" alt="Anı 1">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
+                            <span class="text-xs font-bold text-rose-400">Gözlerinin İçi...</span>
+                            <p class="text-[11px] text-slate-300">O gözlerdeki mutluluğu yeniden görmek için her şeyi yapmaya hazırımmmm atkımmmm.</p>
+                        </div>
+                    </div>
+
+                    <div class="snap-center shrink-0 w-72 h-80 rounded-2xl overflow-hidden relative glass-card shadow-lg">
+                        <img src="https://i.ibb.co/Ndzbr7Yn/image.jpg" class="w-full h-full object-cover" alt="Anı 2">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
+                            <span class="text-xs font-bold text-rose-400">Gülüşün Dünyam</span>
+                            <p class="text-[11px] text-slate-300">İlk fotoğrafımızdan en bakımsız halinden en bakımlı haline her haline ayrı aşığım sevgilim.</p>
+                        </div>
+                    </div>
+
+                    <div class="snap-center shrink-0 w-72 h-80 rounded-2xl overflow-hidden relative glass-card shadow-lg">
+                        <img src="https://i.ibb.co/N6byKfvs/image.jpg" class="w-full h-full object-cover" alt="Anı 3">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
+                            <span class="text-xs font-bold text-rose-400">Kurban olduğum</span>
+                            <p class="text-[11px] text-slate-300">Söz veriyorum, hatalarımdan ders çıkarıp seni el üstünde tutacağımmm bal dudaklı balon balıkımmmmmm</p>
+                        </div>
+                    </div>
+
+                    <div class="snap-center shrink-0 w-72 h-80 rounded-2xl overflow-hidden relative glass-card shadow-lg">
+                        <img src="https://i.ibb.co/608JYq0g/image.jpg" class="w-full h-full object-cover" alt="Anı 4">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
+                            <span class="text-xs font-bold text-rose-400">Sonsuz Aşk</span>
+                            <p class="text-[11px] text-slate-300">Yanında huzur bulduğum her ana minnettarım. İyi ki varsın mis kokulum.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Mektup Alanı -->
+            <div class="glass-card p-5 rounded-2xl border border-rose-500/20 text-center">
+                <h4 class="serif-font font-bold text-lg text-white mb-1">Sana Özel Mektup</h4>
+                <p class="text-[10px] text-slate-400 mb-4">Sadece senin okuman için kalbimi buraya bıraktım dudişimm.</p>
+                <button onclick="openLetter(this)" class="bg-white/10 active:scale-95 text-xs font-medium py-2 px-5 rounded-xl border border-white/10 text-rose-300 cursor-pointer">
+                    Mektubu Oku <i class="fa-solid fa-envelope-open ml-1"></i>
+                </button>
+                <div id="letter-content" class="hidden mt-4 text-left text-xs text-slate-300 space-y-3 pt-4 border-t border-white/5 leading-relaxed">
+                    <p><strong>Bitanem,</strong></p>
+                    <p>Seni kırdığım andan beri içim hiç rahat değil. Dünyadaki en son isteyeceğim şey senin o tertemiz kalbini üzmekti. Söylediğim veya yaptığım her şey için çok ama çok pişmanım bususum aşkım.</p>
+                    <p>Sen benim hayatımdaki en değerli varlıksın. Bana geri ısınman ve mutlu bir ilişkimiz olmaı için herşeyi yqpıcam. ÇOk özür dilerim ilk defa öyle bişe yaptım cidden boşboğazlığım özür dilerim aşkım cidden haksızım apo konususndada öyle özür dilerim gavat enayi değilim 3 ay geçince sıçtığım ben unuttum özür dilerim seni çok seviyorum. Lütfen beni affet bususum aşkım ben sana çok aşığım seni çok ittiyom ben ...</p>
+                </div>
+            </div>
+
+         </main>
+
+        <footer class="pb-2 shrink-0">
+            <button onclick="showSuccessModal()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 active:scale-95 text-white font-bold py-4 rounded-2xl text-center shadow-lg shadow-emerald-500/20 text-base cursor-pointer">
+                Seni Affettim efe bususu 🤍
+            </button>
+        </footer>
+
+    </div>
+
+    <!-- Başarılı Modal (Konfeti Ekranı) -->
+    <div id="success-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 hidden opacity-0">
+        <div class="glass-card p-6 rounded-3xl w-full max-w-xs text-center border border-emerald-500/30 shadow-2xl">
+            <div class="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-400 text-xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="serif-font text-xl font-bold text-white mb-2">Teşekkür Ederim!</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-5">Dünyanın en mutlu insanı yaptın beni! İyi ki varsın sevgilim, seni çok seviyorum dudu bususumm. 🤍</p>
+            <button onclick="closeSuccessModal()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-xl text-xs transition cursor-pointer">
+                Kapat
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Dinamikleri -->
+    <script>
+        let isPlaying = false;
+        const music = document.getElementById('bg-music');
+        const musicAnim = document.getElementById('music-animation');
+        const musicText = document.getElementById('music-text');
+
+        // Tarayıcı kısıtlamalarını aşmak için sesi önceden hazırlıyoruz
+        music.preload = "auto";
+
+        function unlockApp() {
+            let inputVal = document.getElementById('pin-code').value.trim().toLowerCase();
+            inputVal = inputVal.replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ /g, '');
+
+            if(inputVal === "balonbaligi" || inputVal === "balonbalgi") {
+                // Şifre girilip butona basıldığı an müzik tetiklenir (Kullanıcı etkileşimi şartı çözülür)
+                music.play().then(() => {
+                    isPlaying = true;
+                    musicAnim.classList.remove('hidden');
+                    musicText.innerText = "Çalıyor...";
+                }).catch((err) => {
+                    console.log("Müzik otomatik başlatılamadı, manuel açılması gerekiyor:", err);
+                });
+
+                gsap.to("#lock-screen", { opacity: 0, duration: 0.4, onComplete: () => {
+                    document.getElementById('lock-screen').style.display = 'none';
+                    const mainApp = document.getElementById('main-app');
+                    mainApp.classList.remove('hidden');
+                    gsap.to("#main-app", { opacity: 1, duration: 0.5 });
+                    confetti({ particleCount: 30, spread: 40, origin: { y: 0.8 } });
+                }});
+            } else {
+                const errorMsg = document.getElementById('error-msg');
+                errorMsg.classList.remove('hidden');
+                gsap.fromTo("#pin-code", {x: -8}, {x: 8, duration: 0.05, repeat: 4, yoyo: true});
+            }
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                musicAnim.classList.add('hidden');
+                musicText.innerText = "Şarkımızı Aç 🎵";
+            } else {
+                music.play().catch(() => {});
+                musicAnim.classList.remove('hidden');
+                musicText.innerText = "Çalıyor...";
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function openLetter(btn) {
+            const content = document.getElementById('letter-content');
+            content.classList.remove('hidden');
+            gsap.fromTo(content, { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.5 });
+            gsap.to(btn, { opacity: 0, scale: 0.9, duration: 0.2, onComplete: () => btn.style.display = 'none' });
+        }
+
+        function showSuccessModal() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0, y: 0.8 } });
+                confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1, y: 0.8 } });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('hidden');
+            gsap.to(modal, { opacity: 1, duration: 0.3 });
+        }
+
+        function closeSuccessModal() {
+            const modal = document.getElementById('success-modal');
+            gsap.to(modal, { opacity: 0, duration: 0.2, onComplete: () => {
+                modal.classList.add('hidden');
+            }});
+        }
+    </script>
+</body>
+</html>
